@@ -1,5 +1,5 @@
 flux-cli:
-  values:
+  lookup:
     pkg:
       name: flux-cli      # (Reserved for future use)
       download_uri: ''    # (Recommended): URI from which to download the
