@@ -37,7 +37,6 @@ Ensure Podman Socket for Kind:
   service.running:
     - name: 'podman.socket'
     - enable: True
-    - comment: "Podman detected; enabling socket for Flux/Kind compatibility."
     - require:
       - sls: {{ sls_package_install }}
     - require_in:
