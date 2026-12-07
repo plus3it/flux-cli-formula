@@ -3,7 +3,6 @@
 
 {%- set tplroot = tpldir.split('/')[0] %}
 {%- set sls_package_clean = tplroot ~ '.package.clean' %}
-{%- from tplroot ~ "/map.jinja" import mapdata as flux_cli with context %}
 
 include:
   - {{ sls_package_clean }}
