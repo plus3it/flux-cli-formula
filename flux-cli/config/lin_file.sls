@@ -4,8 +4,6 @@
 {#- Get the `tplroot` from `tpldir` #}
 {%- set tplroot = tpldir.split('/')[0] %}
 {%- set sls_package_install = tplroot ~ '.package.install' %}
-{%- from tplroot ~ "/map.jinja" import mapdata as flux_cli with context %}
-{%- from tplroot ~ "/libtofs.jinja" import files_switch with context %}
 {%- set installed_pkgs = salt['pkg.list_pkgs']() %}
 
 include:
@@ -17,8 +15,8 @@ Enable podman socket for all future users:
     - group: root
     - mode: '0644'
     - name: '/usr/lib/systemd/user-preset/80-podman.preset'
-    - only_if:
-      - '[[ rpm -q --quiet podman ]]'
+    - onlyif:
+      - 'rpm -q --quiet podman'
     - user: root
 
 {%- if 'docker-ce' in installed_pkgs or 'docker' in installed_pkgs %}
@@ -37,7 +35,6 @@ Ensure Podman Socket for Kind:
   service.running:
     - name: 'podman.socket'
     - enable: True
-    - comment: "Podman detected; enabling socket for Flux/Kind compatibility."
     - require:
       - sls: {{ sls_package_install }}
     - require_in:
@@ -66,8 +63,8 @@ Ensure systemd user delegation for Kind:
     - makedirs: True
     - mode: '0644'
     - name: '/etc/systemd/system/user@.service.d/delegate.conf'
-    - only_if:
-      - '[[ -f /usr/local/bin/kind || -f /usr/bin/kind ]]'
+    - onlyif:
+      - 'test -f /usr/local/bin/kind || test -f /usr/bin/kind'
     - user: root
 
 Ensure the directory exists for the global link:
@@ -93,8 +90,8 @@ Force podman socket globally:
     - name: '/usr/lib/systemd/user/sockets.target.wants/podman.socket'
     - target: '/usr/lib/systemd/user/podman.socket'
     - force: True
-    - only_if:
-      - '[[ rpm -q --quiet podman ]]'
+    - onlyif:
+      - 'rpm -q --quiet podman'
     - require:
       - file: 'Ensure the directory exists for the global link'
 
@@ -120,8 +117,8 @@ Install user-env setup for Podman socket:
     - group: root
     - mode: '0644'
     - name: '/etc/profile.d/flux_env.sh'
-    - only_if:
-      - [[ -S /run/podman/podman.sock ]]
+    - onlyif:
+      - 'test -S /run/podman/podman.sock'
     - user: root
 
 Reload systemd for delegation:

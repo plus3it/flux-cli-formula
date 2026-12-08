@@ -5,7 +5,8 @@
 {%- set tplroot = tpldir.split('/')[0] %}
 {%- set sls_config_clean = tplroot ~ '.config.clean' %}
 {%- from tplroot ~ "/map.jinja" import mapdata as flux_cli with context %}
-{%- set flux_archive = '/tmp/flux_linux_amd64.tar.gz' %}
+{%- set target_arch = flux_cli.get('arch', 'amd64') %}
+{%- set flux_archive = '/tmp/flux_linux_' ~ target_arch ~ '.tar.gz' %}
 {%- set flux_install_loc = '/usr/local/bin' %}
 
 include:
